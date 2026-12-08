@@ -87,7 +87,7 @@ export async function listFilesHandler(
     const files = await listFilesRecursive(`/~${user.username}/`, user.username, BUNNY_STORAGE_URL, BUNNY_API_KEY);
     const content = JSON.stringify(files);
 
-    let etag = Bun.hash(user.userid + Date.now());
+    let etag = `"${Bun.hash(user.userid + Date.now()).toString(16)}"`;
     if (typeof globalThis.TEST === 'undefined') {
       const etagRes = await fetch(`${BUNNY_STORAGE_URL}/!${user.userid}/etag`, { headers: { AccessKey: BUNNY_API_KEY } });
       if (etagRes.ok) {

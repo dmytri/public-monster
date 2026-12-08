@@ -14,7 +14,7 @@
   plausible.init()
 </script>
 <script type="module">
-import { register } from "https://esm.run/@teamhanko/hanko-elements@3.0.0";
+import { register } from "https://esm.run/@teamhanko/hanko-elements@3.2.0";
 
 const { hanko } = await register("HANKO_API_URL_PLACEHOLDER");
 
@@ -23,8 +23,9 @@ if (!token) {
   window.location.href = '/';
 } else {
   const user = await hanko.getCurrentUser();
-  document.getElementById('username').textContent = user.username.username;
-  window.originalUsername = user.username.username; // Store for migration
+  const currentUsername = user.username?.username ?? null;
+  document.getElementById('username').textContent = currentUsername ?? '(not set yet)';
+  window.originalUsername = currentUsername;
 }
 
 hanko.onSessionExpired(() => {
@@ -64,8 +65,13 @@ window.migrateUsername = async function() {
   }
   
   const newUser = await hanko.getCurrentUser();
-  const newUsername = newUser.username.username;
+  const newUsername = newUser.username?.username ?? null;
   const oldUsername = window.originalUsername;
+
+  if (!oldUsername || !newUsername) {
+    alert('Set a username in the profile above first.');
+    return;
+  }
   
   if (oldUsername === newUsername) {
     alert('Your username has not changed.');
@@ -138,7 +144,7 @@ a{color:#00f;text-decoration:underline}
 <button id="migrate-btn" onclick="migrateUsername()" style="display:none;background:#c0c0c0;border:2px outset #fff;padding:5px 15px;cursor:pointer;font-family:inherit;font-size:1em">Step 2: Complete migration</button>
 </div>
 <div id="profile-container">
-  <hanko-profile lang="en" translations='{"en":{"profile":{"username":{"title":"Username (cannot be changed)"}}}}'></hanko-profile>
+  <hanko-profile lang="en"></hanko-profile>
 </div>
 <p><a href="/">← Back to Upload</a></p>
 <footer style="text-align:center;margin-top:40px;padding-top:20px;border-top:2px groove #999;font-size:0.9em">

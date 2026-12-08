@@ -36,7 +36,7 @@
   plausible.init()
 </script>
 <script type="module">
-import { register } from "https://esm.run/@teamhanko/hanko-elements@3.0.0";
+import { register } from "https://esm.run/@teamhanko/hanko-elements@3.2.0";
 
 let currentUserId = null;
 let hankoToken = null;
@@ -60,6 +60,10 @@ const showAuth = () => {
 };
 
 const showUpload = async (userId) => {
+  if (!userId) {
+    window.location.href = '/profile';
+    return;
+  }
   currentUserId = userId;
   document.getElementById('auth').style.display = 'none';
   document.getElementById('upload').style.display = 'block';
@@ -84,18 +88,16 @@ const showUpload = async (userId) => {
 
 hanko.onSessionCreated(async (event) => {
   window.hankoToken = await hanko.getSessionToken();
-  const user = await hanko.getCurrentUser(); 
-  const userId = user.username.username;
-  showUpload(userId);
+  const user = await hanko.getCurrentUser();
+  showUpload(user.username?.username);
 });
 
 const token = await hanko.getSessionToken();
 if (token) {
   window.hankoToken = token;
-  const user = await hanko.getCurrentUser(); 
-  const userId = user.username.username;
+  const user = await hanko.getCurrentUser();
   console.log(user);
-  showUpload(userId);
+  showUpload(user.username?.username);
 }
 </script>
 <style>

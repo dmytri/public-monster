@@ -1,4 +1,4 @@
-FROM docker.io/oven/bun:1.4.2-alpine
+FROM docker.io/oven/bun:1.4.5-alpine
 
 WORKDIR /app
 

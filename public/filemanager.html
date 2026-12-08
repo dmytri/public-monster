@@ -14,7 +14,7 @@
   plausible.init()
 </script>
 <script type="module">
-import { register } from "https://esm.run/@teamhanko/hanko-elements@3.0.0";
+import { register } from "https://esm.run/@teamhanko/hanko-elements@3.2.0";
 
 const { hanko } = await register("HANKO_API_URL_PLACEHOLDER");
 
@@ -38,9 +38,13 @@ if (!token) {
   window.location.href = '/';
 } else {
   const user = await hanko.getCurrentUser();
-  username = user.username.username;
-  document.getElementById('username').textContent = username;
-  loadFiles(token);
+  username = user.username?.username ?? null;
+  if (!username) {
+    window.location.href = '/profile';
+  } else {
+    document.getElementById('username').textContent = username;
+    loadFiles(token);
+  }
 }
 
 async function loadFiles(token) {
